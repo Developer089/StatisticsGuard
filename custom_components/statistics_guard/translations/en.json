@@ -1,0 +1,111 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Statistics Guard",
+        "description": "Finds hours in the long-term energy statistics that hold more energy than your installation can deliver (a meter that dropped to zero and came back) and corrects them.",
+        "data": {
+          "mode": "Correction",
+          "max_power_kw": "Highest real power",
+          "scan_interval_hours": "Scan every",
+          "entities": "Sensors to watch"
+        },
+        "data_description": {
+          "max_power_kw": "An hour with more energy than this power could deliver is a glitch.",
+          "entities": "Leave empty to watch the sensors of the Energy dashboard."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Statistics Guard is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Statistics Guard",
+        "data": {
+          "mode": "Correction",
+          "max_power_kw": "Highest real power",
+          "scan_interval_hours": "Scan every",
+          "entities": "Sensors to watch"
+        },
+        "data_description": {
+          "max_power_kw": "An hour with more energy than this power could deliver is a glitch.",
+          "entities": "Leave empty to watch the sensors of the Energy dashboard."
+        }
+      }
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "manual": "Manual: report glitches and wait for the Fix button",
+        "auto": "Automatic: correct new glitches right away; findings from a whole-history scan still wait for the Fix button"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pending": {
+        "name": "Glitches to fix"
+      },
+      "fixed": {
+        "name": "Fixes made"
+      }
+    },
+    "button": {
+      "scan": {
+        "name": "Scan whole history"
+      },
+      "fix": {
+        "name": "Fix found glitches"
+      },
+      "undo": {
+        "name": "Undo last fix"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Scan statistics",
+      "description": "Looks for meter glitches now.",
+      "fields": {
+        "full": {
+          "name": "Whole history",
+          "description": "Scan everything instead of the last days."
+        }
+      }
+    },
+    "fix": {
+      "name": "Fix glitches",
+      "description": "Corrects the glitches that are waiting.",
+      "fields": {
+        "issue_id": {
+          "name": "Issue id",
+          "description": "Fix only this one; all when empty."
+        }
+      }
+    },
+    "undo": {
+      "name": "Undo a fix",
+      "description": "Takes a correction back and never touches that row again.",
+      "fields": {
+        "issue_id": {
+          "name": "Issue id",
+          "description": "The fix to undo; the last one when empty."
+        }
+      }
+    },
+    "ignore": {
+      "name": "Ignore glitches",
+      "description": "Drops waiting glitches without fixing them.",
+      "fields": {
+        "issue_id": {
+          "name": "Issue id",
+          "description": "Ignore only this one; all when empty."
+        }
+      }
+    }
+  }
+}

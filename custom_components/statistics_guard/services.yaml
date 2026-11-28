@@ -1,0 +1,21 @@
+scan:
+  fields:
+    full:
+      default: false
+      selector:
+        boolean:
+fix:
+  fields:
+    issue_id:
+      selector:
+        text:
+undo:
+  fields:
+    issue_id:
+      selector:
+        text:
+ignore:
+  fields:
+    issue_id:
+      selector:
+        text:

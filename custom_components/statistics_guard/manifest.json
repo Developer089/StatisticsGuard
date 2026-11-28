@@ -1,0 +1,15 @@
+{
+  "domain": "statistics_guard",
+  "name": "Statistics Guard",
+  "codeowners": ["@Developer089"],
+  "config_flow": true,
+  "after_dependencies": ["energy"],
+  "dependencies": ["recorder"],
+  "documentation": "https://github.com/Developer089/StatisticsGuard",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Developer089/StatisticsGuard/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

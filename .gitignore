@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+*.pyc
+
+# Local working notes with details of a private installation
+CLAUDE.md
+.local/
+*.local.md

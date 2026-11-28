@@ -1,0 +1,111 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Statistics Guard",
+        "description": "Hledá v dlouhodobých statistikách energie hodiny, ve kterých je víc energie, než instalace dokáže dodat (měřič spadl na nulu a vrátil se), a opravuje je.",
+        "data": {
+          "mode": "Oprava",
+          "max_power_kw": "Nejvyšší skutečný výkon",
+          "scan_interval_hours": "Kontrolovat každých",
+          "entities": "Hlídané senzory"
+        },
+        "data_description": {
+          "max_power_kw": "Hodina s větší energií, než by tento výkon dodal, je chyba.",
+          "entities": "Nech prázdné pro hlídání senzorů z panelu Energie."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Statistics Guard už je nastavený."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Statistics Guard",
+        "data": {
+          "mode": "Oprava",
+          "max_power_kw": "Nejvyšší skutečný výkon",
+          "scan_interval_hours": "Kontrolovat každých",
+          "entities": "Hlídané senzory"
+        },
+        "data_description": {
+          "max_power_kw": "Hodina s větší energií, než by tento výkon dodal, je chyba.",
+          "entities": "Nech prázdné pro hlídání senzorů z panelu Energie."
+        }
+      }
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "manual": "Ručně: chyby nahlásit a čekat na tlačítko Opravit",
+        "auto": "Automaticky: nové chyby opravit hned; nálezy z kontroly celé historie dál čekají na tlačítko Opravit"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pending": {
+        "name": "Chyby k opravě"
+      },
+      "fixed": {
+        "name": "Provedené opravy"
+      }
+    },
+    "button": {
+      "scan": {
+        "name": "Zkontrolovat celou historii"
+      },
+      "fix": {
+        "name": "Opravit nalezené chyby"
+      },
+      "undo": {
+        "name": "Vrátit poslední opravu"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Zkontrolovat statistiky",
+      "description": "Hned vyhledá chyby měřičů.",
+      "fields": {
+        "full": {
+          "name": "Celá historie",
+          "description": "Projít vše místo posledních dnů."
+        }
+      }
+    },
+    "fix": {
+      "name": "Opravit chyby",
+      "description": "Opraví čekající chyby.",
+      "fields": {
+        "issue_id": {
+          "name": "Id chyby",
+          "description": "Opravit jen tuto; prázdné = všechny."
+        }
+      }
+    },
+    "undo": {
+      "name": "Vrátit opravu",
+      "description": "Vrátí opravu zpět a na ten řádek už nesáhne.",
+      "fields": {
+        "issue_id": {
+          "name": "Id chyby",
+          "description": "Oprava k vrácení; prázdné = poslední."
+        }
+      }
+    },
+    "ignore": {
+      "name": "Ignorovat chyby",
+      "description": "Zahodí čekající chyby bez opravy.",
+      "fields": {
+        "issue_id": {
+          "name": "Id chyby",
+          "description": "Ignorovat jen tuto; prázdné = všechny."
+        }
+      }
+    }
+  }
+}
