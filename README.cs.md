@@ -28,7 +28,21 @@ Když měřič energie krátce nahlásí nulu, nebo vypadne a vrátí se, vezme 
 
 - `Chyby k opravě`: počet čekajících, seznam je v atributech
 - `Provedené opravy`: počet oprav, seznam je v atributech
-- `Zkontrolovat celou historii`, `Opravit nalezené chyby`, `Vrátit poslední opravu`: tlačítka
+- `Zkontrolovat celou historii`, `Zobrazit nalezené chyby`, `Opravit nalezené chyby`, `Vrátit poslední opravu`: tlačítka
+
+### Kde chyby jsou
+
+Tlačítko **Zobrazit nalezené chyby** vypíše čekající chyby do oznámení: měřič, hodina, chybná energie a odhad, kterým se nahradí.
+
+Pro trvalý přehled na nástěnce přidej kartu Markdown (ID entity najdeš na stránce integrace):
+
+```yaml
+type: markdown
+title: Chyby ve statistikách
+content: "{{ state_attr('sensor.statistics_guard_chyby_k_oprave', 'report') }}"
+```
+
+Stejný atribut `report` má i senzor `Provedené opravy`.
 
 Služby `statistics_guard.scan`, `fix`, `undo` a `ignore` dělají totéž pro automatizace; `fix`, `undo` a `ignore` přijímají jedno `issue_id`.
 

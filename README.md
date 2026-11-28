@@ -28,7 +28,21 @@ When an energy meter briefly reports zero, or goes unavailable and comes back, H
 
 - `Glitches to fix`: number waiting, with the list in its attributes
 - `Fixes made`: number of corrections, with the list in its attributes
-- `Scan whole history`, `Fix found glitches`, `Undo last fix`: buttons
+- `Scan whole history`, `Show found glitches`, `Fix found glitches`, `Undo last fix`: buttons
+
+### Where the glitches are
+
+The **Show found glitches** button lists the waiting glitches in a notification: meter, hour, bogus energy and the estimate that replaces it.
+
+For a permanent overview on a dashboard, add a Markdown card (find the entity ID on the integration page):
+
+```yaml
+type: markdown
+title: Statistics glitches
+content: "{{ state_attr('sensor.statistics_guard_glitches_to_fix', 'report') }}"
+```
+
+The `Fixes made` sensor has the same `report` attribute.
 
 Services `statistics_guard.scan`, `fix`, `undo` and `ignore` do the same for automations; `fix`, `undo` and `ignore` accept one `issue_id`.
 

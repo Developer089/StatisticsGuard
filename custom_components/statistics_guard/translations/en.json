@@ -63,6 +63,9 @@
       },
       "undo": {
         "name": "Undo last fix"
+      },
+      "show": {
+        "name": "Show found glitches"
       }
     }
   },

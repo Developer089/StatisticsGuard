@@ -1,4 +1,4 @@
-"""Buttons: scan now, fix what was found, undo the last fix."""
+"""Buttons: scan now, show what was found, fix it, undo the last fix."""
 
 from __future__ import annotations
 
@@ -14,7 +14,19 @@ from .guard import StatisticsGuard
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     guard: StatisticsGuard = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([ScanButton(guard), FixButton(guard), UndoButton(guard)])
+    async_add_entities([ScanButton(guard), ShowButton(guard), FixButton(guard), UndoButton(guard)])
+
+
+class ShowButton(GuardEntity, ButtonEntity):
+    """Lists the waiting glitches in a notification."""
+
+    _attr_icon = "mdi:format-list-bulleted"
+
+    def __init__(self, guard: StatisticsGuard) -> None:
+        super().__init__(guard, "show")
+
+    async def async_press(self) -> None:
+        self.guard.async_show_pending()
 
 
 class ScanButton(GuardEntity, ButtonEntity):

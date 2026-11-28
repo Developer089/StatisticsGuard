@@ -203,15 +203,63 @@ class StatisticsGuard:
         finally:
             self._scanning = False
 
+    # ------------------------------------------------------------- display
+
+    def describe(self, issue: dict[str, Any]) -> dict[str, Any]:
+        """One glitch in a form meant for people: which meter, which hour, how much."""
+        state = self.hass.states.get(issue["statistic_id"])
+        hour = dt_util.as_local(dt_util.utc_from_timestamp(issue["start"]))
+        return {
+            "issue_id": issue["id"],
+            "statistic_id": issue["statistic_id"],
+            "name": state.name if state else issue["statistic_id"],
+            "hour": hour.isoformat(),
+            "hour_text": f"{hour:%Y-%m-%d %H:%M}",
+            "bogus_energy": issue["change"],
+            "estimated_energy": issue.get("estimate", 0),
+            "unit": ENERGY_UNIT,
+        }
+
+    def report(self, issues: list[dict[str, Any]]) -> str:
+        """Markdown table of glitches, ready for a Markdown card."""
+        czech = self.hass.config.language == "cs"
+        if not issues:
+            return "Žádné chyby." if czech else "No glitches."
+        head = (
+            "| Měřič | Hodina | Chybná energie | Odhad |"
+            if czech
+            else "| Meter | Hour | Bogus energy | Estimate |"
+        )
+        lines = [head, "|---|---|---:|---:|"]
+        for d in map(self.describe, issues):
+            name = str(d["name"]).replace("|", "/")
+            lines.append(
+                f"| {name}<br>`{d['statistic_id']}` | {d['hour_text']} "
+                f"| {d['bogus_energy']:.1f} {ENERGY_UNIT} | {d['estimated_energy']:.2f} {ENERGY_UNIT} |"
+            )
+        return "\n".join(lines)
+
     def _notify(self, headline: str, issues: list[dict[str, Any]]) -> None:
         lines = [
-            f"- `{i['statistic_id']}` {dt_util.as_local(dt_util.utc_from_timestamp(i['start'])):%Y-%m-%d %H:%M}: "
-            f"{i['change']:.1f} → {i.get('estimate', 0):.2f} {ENERGY_UNIT}"
-            for i in issues[:20]
+            f"- **{d['name']}** (`{d['statistic_id']}`) {d['hour_text']}: "
+            f"{d['bogus_energy']:.1f} → {d['estimated_energy']:.2f} {ENERGY_UNIT}"
+            for d in map(self.describe, issues[:20])
         ]
+        if len(issues) > 20:
+            lines.append(f"- … +{len(issues) - 20}")
         persistent_notification.async_create(
             self.hass, headline + ":\n\n" + "\n".join(lines), "Statistics Guard", NOTIFICATION_ID
         )
+
+    @callback
+    def async_show_pending(self) -> None:
+        """Show the glitches that wait for a fix in a notification."""
+        if self.pending:
+            self._notify(f"{len(self.pending)} meter glitch(es) waiting for a fix", self.pending)
+        else:
+            persistent_notification.async_create(
+                self.hass, "No meter glitches are waiting for a fix.", "Statistics Guard", NOTIFICATION_ID
+            )
 
     # ----------------------------------------------------------------- fix
 

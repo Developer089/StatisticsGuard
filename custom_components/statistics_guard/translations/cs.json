@@ -63,6 +63,9 @@
       },
       "undo": {
         "name": "Vrátit poslední opravu"
+      },
+      "show": {
+        "name": "Zobrazit nalezené chyby"
       }
     }
   },
