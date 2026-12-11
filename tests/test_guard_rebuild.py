@@ -14,6 +14,7 @@ import asyncio
 import sys
 import types
 from datetime import UTC, datetime
+from itertools import pairwise
 from typing import Any, Generic, TypeVar
 
 import pytest
@@ -170,7 +171,7 @@ def _load_friend_database() -> None:
     rows = sorted(hour.values(), key=lambda r: r["start"])
     comp: dict[float, dict[str, Any]] = {}
     state, last_reset = 120.0, datetime(2026, 11, 1, tzinfo=UTC).timestamp()
-    for prev, row in zip(rows, rows[1:], strict=False):
+    for prev, row in pairwise(rows):
         start = row["start"]
         if start == ANCHOR + H:
             last_reset, state = start, 0.0  # restart with a bogus 1.958e23 hour
