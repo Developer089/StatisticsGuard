@@ -32,3 +32,11 @@ ATTR_ISSUE_ID = "issue_id"
 ATTR_FULL = "full"
 
 NOTIFICATION_ID = "statistics_guard"
+
+# A rebuild writes hundreds of rows; give the recorder longer to show them.
+REBUILD_VERIFY_TIMEOUT_S = 120
+SERVICE_REBUILD = "rebuild"
+ATTR_STATISTIC_ID = "statistic_id"
+ATTR_ANCHOR = "anchor"
+ATTR_PREVIEW_ID = "preview_id"
+REBUILD_NOTIFICATION_ID = "statistics_guard_rebuild"

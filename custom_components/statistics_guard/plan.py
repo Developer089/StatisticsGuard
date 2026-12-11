@@ -132,7 +132,18 @@ def place_correction(
     5-minute graph is not. So the correction goes to the 5-minute row of the
     jump when the twelve rows and their predecessor are known, they agree with
     the hourly change and exactly one of them exceeds the 5-minute limit.
-    Otherwise it goes to the hour start (as before), and `five_minute` says why.
+
+    Several jumps in one hour (a meter that glitched more than once) are
+    split: each jump row loses its own jump, and the hour keeps the energy of
+    its other 5-minute rows as its target, which is measured rather than
+    estimated (`five_minute: "split"`).
+
+    The hour start is used only when the 5-minute rows are really not
+    available (`five_minute: "unavailable"`). When they are available but do
+    not add up to the hourly change, or hold no jump at all, a correction at
+    the hour start would hide a damaged 5-minute history behind a right
+    hourly number: the plan then has no adjustments and `five_minute` says
+    why (`inconsistent`, `no_jump`); the caller must not write.
 
     Never creates a negative 5-minute increment: when the other 5-minute rows
     already hold more than the hourly target, the target becomes their sum
@@ -149,12 +160,21 @@ def place_correction(
     if deltas is None:
         return plan
     if not close(sum(d for _, d in deltas), current_change, max(TOLERANCE, abs(current_change) * 1e-9)):
-        plan["five_minute"] = "inconsistent"
+        plan.update(five_minute="inconsistent", adjustments=[])
         return plan
     limit = max_kwh_per_hour * FIVE_MINUTES / HOUR
     jumps = [(start, delta) for start, delta in deltas if delta > limit]
-    if len(jumps) != 1:
-        plan["five_minute"] = "no_single_jump"
+    if not jumps:
+        plan.update(five_minute="no_jump", adjustments=[])
+        return plan
+    if len(jumps) > 1:
+        rest = sum(d for _, d in deltas) - sum(d for _, d in jumps)
+        plan.update(
+            target_change=round(rest, 6),
+            resolution=TABLE_5MIN,
+            five_minute="split",
+            adjustments=[{"start": s, "amount": round(-d, 6), "unit": unit} for s, d in jumps],
+        )
         return plan
     jump_start, jump_delta = jumps[0]
     if jump_delta + amount < -TOLERANCE:
@@ -245,6 +265,52 @@ def classify_fix(current_change: float | None, original_change: float, target: f
     if close(current_change, original_change):
         return "not_applied"
     return "unknown"
+
+
+def needs_reconstruction(entry: Mapping[str, Any]) -> bool:
+    """Whether a recorded fix took off a value too large for float64 sums.
+
+    Adding such a value to the sum lost the small real increments around it,
+    and taking it off did not bring them back: the hour may read right while
+    the series after it is flat. Only a rebuild from the meter states repairs
+    that; once one replaced the entry (`superseded_by`), it is settled.
+    """
+    if entry.get("superseded_by"):
+        return False
+    original = entry.get("original_change", entry.get("change"))
+    amounts = [a.get("amount") for a in entry.get("adjustments", [])]
+    return not precision_safe(original, *amounts)
+
+
+def undo_refusal(entry: Mapping[str, Any]) -> str | None:
+    """Why a recorded fix must not be taken back, or None when it may.
+
+    A fix replaced by a rebuild belongs to sums that no longer exist, and
+    putting back a value of 1e20 kWh would destroy the series again. Both are
+    refused before anything is sent to the recorder.
+    """
+    if entry.get("superseded_by"):
+        return "superseded"
+    if needs_reconstruction(entry):
+        return "precision"
+    return None
+
+
+def log_counts(log: Iterable[Mapping[str, Any]]) -> dict[str, int]:
+    """Counts behind the "fixes made" number: what was verified and what was not."""
+    counts = {"verified": 0, "unknown": 0, "not_applied": 0, "legacy": 0,
+              "five_minute_spikes": 0, "needs_reconstruction": 0, "superseded": 0}
+    for entry in log:
+        status = entry.get("status")
+        if status in counts:
+            counts[status] += 1
+        if entry.get("five_minute") == "spike":
+            counts["five_minute_spikes"] += 1
+        if entry.get("superseded_by"):
+            counts["superseded"] += 1
+        elif needs_reconstruction(entry):
+            counts["needs_reconstruction"] += 1
+    return counts
 
 
 # ----------------------------------------------------------------- storage

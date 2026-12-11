@@ -52,6 +52,9 @@
       },
       "fixed": {
         "name": "Provedené opravy"
+      },
+      "damaged": {
+        "name": "Poškozené řady"
       }
     },
     "button": {
@@ -66,6 +69,9 @@
       },
       "show": {
         "name": "Zobrazit nalezené chyby"
+      },
+      "rebuild": {
+        "name": "Přestavět poškozenou řadu"
       }
     }
   },
@@ -107,6 +113,24 @@
         "issue_id": {
           "name": "Id chyby",
           "description": "Ignorovat jen tuto; prázdné = všechny."
+        }
+      }
+    },
+    "rebuild": {
+      "name": "Přestavět poškozenou řadu",
+      "description": "Přestaví řadu se zničenými součty (ztráta přesnosti po obřím skoku, součet spadl nebo stojí, i když měřič počítá) ze stavů měřiče od kotevní hodiny, spolu s její peněžní statistikou. Bez id náhledu jen spočítá a ukáže náhled; s id toho náhledu ho zapíše, předtím zazálohuje původní řádky a výsledek zpětně přečte.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistika",
+          "description": "Energetická statistika k přestavbě; prázdné = první poškozená."
+        },
+        "anchor": {
+          "name": "Kotevní hodina",
+          "description": "Poslední hodina, jejíž součet je ještě správný; prázdné = najde se sama."
+        },
+        "preview_id": {
+          "name": "Id náhledu",
+          "description": "Potvrdit a zapsat tento náhled. Prázdné = nový náhled, nic se nezapíše."
         }
       }
     }

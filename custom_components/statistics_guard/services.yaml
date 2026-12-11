@@ -19,3 +19,14 @@ ignore:
     issue_id:
       selector:
         text:
+rebuild:
+  fields:
+    statistic_id:
+      selector:
+        text:
+    anchor:
+      selector:
+        datetime:
+    preview_id:
+      selector:
+        text:

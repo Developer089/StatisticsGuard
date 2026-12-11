@@ -52,6 +52,9 @@
       },
       "fixed": {
         "name": "Fixes made"
+      },
+      "damaged": {
+        "name": "Damaged series"
       }
     },
     "button": {
@@ -66,6 +69,9 @@
       },
       "show": {
         "name": "Show found glitches"
+      },
+      "rebuild": {
+        "name": "Rebuild damaged series"
       }
     }
   },
@@ -107,6 +113,24 @@
         "issue_id": {
           "name": "Issue id",
           "description": "Ignore only this one; all when empty."
+        }
+      }
+    },
+    "rebuild": {
+      "name": "Rebuild damaged series",
+      "description": "Rebuilds a series whose sums were destroyed (lost precision after a giant glitch, sum fell or stayed flat while the meter counted) from the meter states after an anchor hour, together with its money statistic. Without a preview id it only plans and shows a preview; with the id of that preview it writes it, backs up the original rows first and reads the result back.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistic",
+          "description": "The energy statistic to rebuild; the first damaged one when empty."
+        },
+        "anchor": {
+          "name": "Anchor hour",
+          "description": "The last hour whose sum is still right; found automatically when empty."
+        },
+        "preview_id": {
+          "name": "Preview id",
+          "description": "Confirm and write this preview. Empty: make a new preview, write nothing."
         }
       }
     }

@@ -14,12 +14,14 @@ from .entity import GuardEntity
 from .guard import StatisticsGuard
 
 # The lists can be long; keep them out of the recorder (it rejects attributes over 16 kB).
-_LISTS = frozenset({"issues", "fixes", "report", "unresolved_operations"})
+_LISTS = frozenset(
+    {"issues", "fixes", "report", "unresolved_operations", "series", "rebuild_preview", "rebuilds"}
+)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     guard: StatisticsGuard = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([PendingSensor(guard), FixedSensor(guard)])
+    async_add_entities([PendingSensor(guard), FixedSensor(guard), DamagedSensor(guard)])
 
 
 class PendingSensor(GuardEntity, SensorEntity):
@@ -58,12 +60,15 @@ class FixedSensor(GuardEntity, SensorEntity):
 
     @property
     def native_value(self) -> int:
+        # The number of recorded fixes, for audit; whether they are verified
+        # or the series still needs a rebuild is in the attributes.
         return len(self.guard.log)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         recent = self.guard.log[-50:]
         return {
+            **self.guard.counts(),
             # Each fix keeps its original increase for audit next to the target
             # and the increase read back from the database after the fix.
             "fixes": [self.guard.describe_fix(e) for e in recent],
@@ -78,4 +83,27 @@ class FixedSensor(GuardEntity, SensorEntity):
                 }
                 for o in self.guard.operations
             ],
+        }
+
+
+class DamagedSensor(GuardEntity, SensorEntity):
+    """Series whose sums no longer follow the meter (lost precision, drops, money)."""
+
+    _attr_icon = "mdi:chart-line-variant"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _unrecorded_attributes = _LISTS
+
+    def __init__(self, guard: StatisticsGuard) -> None:
+        super().__init__(guard, "damaged")
+
+    @property
+    def native_value(self) -> int:
+        return len(self.guard.damaged)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            "series": self.guard.damaged_summary(),
+            "rebuild_preview": self.guard.preview_summary(),
+            "rebuilds": self.guard.rebuilds_summary(),
         }

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from statistics_guard.plan import (
     TABLE_5MIN,
     TABLE_HOUR,
@@ -16,8 +15,8 @@ from statistics_guard.plan import (
     migrate_storage,
     place_correction,
     probe_points,
-    reverse,
     revalidate,
+    reverse,
     target_change,
 )
 
@@ -110,20 +109,32 @@ def test_missing_row_falls_back_to_hour():
     assert place_correction(PV_HOUR, 10943.3, 0.0, rows, LIMIT, "kWh")["five_minute"] == "unavailable"
 
 
-def test_two_jumps_fall_back_to_hour():
+def test_two_jumps_are_split_not_put_at_hour_start():
+    """Battery 11. 12. 04:00 CET: several shots in one hour, 5-minute data available."""
     rows = pv_rows_before_fix()
     for r in rows:
+        if r["start"] >= PV_HOUR + 300:
+            r["sum"] += 0.1  # real energy at :05
         if r["start"] >= PV_HOUR + 600:
             r["sum"] += 5000.0
     change = rows[-1]["sum"] - rows[0]["sum"]
     plan = place_correction(PV_HOUR, change, 0.0, rows, LIMIT, "kWh")
-    assert plan["five_minute"] == "no_single_jump"
-    assert plan["adjustments"][0]["start"] == PV_HOUR
+    assert plan["five_minute"] == "split"
+    assert plan["resolution"] == TABLE_5MIN
+    assert [a["start"] for a in plan["adjustments"]] == [PV_HOUR + 600, PV_JUMP]
+    assert [a["amount"] for a in plan["adjustments"]] == pytest.approx([-5000.0, -10943.3])
+    assert plan["target_change"] == pytest.approx(0.1)
+    after = [
+        {**r, "sum": r["sum"] + sum(a["amount"] for a in plan["adjustments"] if r["start"] >= a["start"])}
+        for r in rows
+    ]
+    assert five_minute_clean(after, PV_HOUR, LIMIT) is True
 
 
-def test_inconsistent_hour_falls_back():
+def test_inconsistent_hour_is_not_written():
     plan = place_correction(PV_HOUR, 500.0, 0.0, pv_rows_before_fix(), LIMIT, "kWh")
     assert plan["five_minute"] == "inconsistent"
+    assert plan["adjustments"] == []
 
 
 def test_no_negative_five_minute_increment():

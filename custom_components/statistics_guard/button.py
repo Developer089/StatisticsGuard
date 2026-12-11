@@ -14,7 +14,9 @@ from .guard import StatisticsGuard
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     guard: StatisticsGuard = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([ScanButton(guard), ShowButton(guard), FixButton(guard), UndoButton(guard)])
+    async_add_entities(
+        [ScanButton(guard), ShowButton(guard), FixButton(guard), UndoButton(guard), RebuildButton(guard)]
+    )
 
 
 class ShowButton(GuardEntity, ButtonEntity):
@@ -67,3 +69,19 @@ class UndoButton(GuardEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         await self.guard.async_undo()
+
+
+class RebuildButton(GuardEntity, ButtonEntity):
+    """Plans the rebuild of the first damaged series and shows the preview.
+
+    It never writes: the rebuild is written only by the `rebuild` service
+    called with the id of this preview, after a person has read it.
+    """
+
+    _attr_icon = "mdi:chart-timeline-variant-shimmer"
+
+    def __init__(self, guard: StatisticsGuard) -> None:
+        super().__init__(guard, "rebuild")
+
+    async def async_press(self) -> None:
+        await self.guard.async_rebuild_preview()

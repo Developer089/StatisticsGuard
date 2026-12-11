@@ -1,5 +1,40 @@
 # Změny
 
+## 0.4.0
+
+Vydání vychází z kontroly [docs/reviews/02-friend-ha.md](docs/reviews/02-friend-ha.md): po obřích chybných hodnotách měřiče (až 10²⁰ kWh) zůstaly řady, které běžná oprava neumí spravit, a s nimi i peněžní statistika v panelu Energie. Nic z toho se neděje samo: přestavba je ruční krok s náhledem.
+
+### Přestavba poškozené řady
+
+- Nové tlačítko **Přestavět poškozenou řadu** a služba `statistics_guard.rebuild` (`statistic_id`, volitelně `anchor`). Bez `preview_id` jen spočítají a ukážou náhled; nic nezapíšou.
+- Náhled ukáže kotvu (poslední hodinu, jejíž součet ještě sedí), počet řádků k přepsání, měsíční součty před a po a u peněžní řady i počet řádků a hodiny, které bylo nutné nacenit. Je v oznámení i v atributu `rebuild_preview` senzoru *Poškozené řady*.
+- Zapisuje se až druhým voláním služby s `preview_id` toho náhledu, mezi 8. a 50. minutou hodiny a jen dokud náhled končí poslední dokončenou hodinou. Když se mezitím změnila kotva nebo stavy, zápis se odmítne.
+- Hodnoty se počítají ze stavů měřiče: `součet kotvy + stav − stav kotvy`. Stavy musí od kotvy monotónně růst a nesmí skočit víc, než dovolí mez výkonu; jinak se přestavba odmítne. Mezery v datech zůstanou mezerami.
+- Před zápisem se původní řádky uloží do `.storage/statistics_guard.<záznam>.rebuild_<id>` a operace do deníku přestaveb. Nejdřív se upraví pětiminutové řádky běžící hodiny (další hodina navazuje na poslední pětiminutový součet). Obří součet se převede dvěma kroky: nejdřív přesně na 0, potom na cíl, jinak by plovoucí čárka minula o tisíce kWh. Potom se zapíšou hodinové řádky jako absolutní hodnoty, takže opakované spuštění nic dalšího nezmění. Nakonec se vše zpětně přečte.
+- Opravy uvnitř přestavěného úseku se v historii označí jako *nahrazené přestavbou* a nejdou vrátit.
+
+### Peněžní statistiky
+
+- Integrace najde peněžní statistiky, které panel Energie používá k hlídaným měřičům (náklady, kompenzace za přetoky), a hlásí hodiny, které žádná cena nevysvětlí. Mez v kW se na peníze nepoužívá a záporné ceny jsou v pořádku.
+- Přestavba energie přestaví i její peněžní řadu: v rámci stejného resetu podle rozdílu stavů, v hodině s novým resetem (chybná hodnota po restartu) jako čistá energie × medián ceny běžných hodin do 3 dnů okolo. Hodina s nesmyslnou částkou přestavbu peněz zastaví; energie se pak přestaví sama.
+
+### Lepší diagnostika
+
+- Nový senzor **Poškozené řady**: součet klesl bez resetu měřiče, součet stojí, i když měřič počítá, součet je tak velký, že ztrácí přesnost, a peněžní hodiny mimo rozumné meze.
+- Senzor *Provedené opravy* má navíc počty `verified`, `unknown`, `five_minute_spikes`, `needs_reconstruction` a `superseded`. Samotný počet záznamů dál neznamená „vše ověřeno“.
+- Opravu, která odečetla obří hodnotu, přehled označí: hodina sedí, ale řada po ní ztratila přesnost a potřebuje přestavbu.
+
+### Bezpečnější oprava a vrácení
+
+- Hodina s několika skoky už nedostane opravu na začátek hodiny: každý skok se odečte ve svém pětiminutovém řádku a hodina si ponechá energii ostatních řádků.
+- Když pětiminutová data existují, ale hodinu nevysvětlují, nezapíše se nic a chyba čeká na rozhodnutí. Začátek hodiny se použije jen tam, kde pětiminutová data opravdu chybí.
+- Vrácení opravy s obří hodnotou nebo opravy nahrazené přestavbou se odmítne dřív, než se cokoli pošle do recorderu.
+
+### Omezení
+
+- Pětiminutové řádky starších hodin se nepřepisují; do pár dnů je Home Assistant stejně smaže.
+- Přestavba nebyla zkoušena na živé instanci; ověřené jsou výpočty testy s čísly z kontroly 02.
+
 ## 0.3.0
 
 Vydání opravuje nedostatky z kontroly [docs/reviews/01-fix-not-applied.md](docs/reviews/01-fix-not-applied.md). Opravy, které už byly provedeny, se po aktualizaci **znovu neposílají**.
