@@ -4,7 +4,7 @@
 
 Integrace pro Home Assistant, která v dlouhodobých statistikách energie hledá a opravuje chyby měřičů.
 
-> **Stav:** první návrh (v0.1.0), v Home Assistantu zatím nespuštěný.
+> **Stav:** první návrh (v0.2.0), v Home Assistantu zatím nespuštěný.
 
 ## Problém
 

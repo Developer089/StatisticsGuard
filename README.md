@@ -4,7 +4,7 @@
 
 A Home Assistant integration that finds and corrects meter glitches in the long-term energy statistics.
 
-> **Status:** first draft (v0.1.0), not yet run inside Home Assistant.
+> **Status:** first draft (v0.2.0), not yet run inside Home Assistant.
 
 ## The problem
 
