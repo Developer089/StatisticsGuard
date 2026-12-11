@@ -82,17 +82,17 @@
     },
     "fix": {
       "name": "Opravit chyby",
-      "description": "Opraví čekající chyby.",
+      "description": "Ověří čekající chyby proti čerstvým datům, opraví je a každou opravu zpětně přečte. Chyby označené ke kontrole opraví jen při zadání jejich id.",
       "fields": {
         "issue_id": {
           "name": "Id chyby",
-          "description": "Opravit jen tuto; prázdné = všechny."
+          "description": "Opravit jen tuto (i když je označená ke kontrole); prázdné = všechny ostatní."
         }
       }
     },
     "undo": {
       "name": "Vrátit opravu",
-      "description": "Vrátí opravu zpět a na ten řádek už nesáhne.",
+      "description": "Vrátí přesně zaznamenané korekce, výsledek zpětně přečte a na ten řádek už nesáhne.",
       "fields": {
         "issue_id": {
           "name": "Id chyby",
@@ -102,7 +102,7 @@
     },
     "ignore": {
       "name": "Ignorovat chyby",
-      "description": "Zahodí čekající chyby bez opravy.",
+      "description": "Zahodí čekající chyby bez opravy. S id chyby také uzavře nevyřešenou korekci této chyby, až statistiku zkontroluješ.",
       "fields": {
         "issue_id": {
           "name": "Id chyby",

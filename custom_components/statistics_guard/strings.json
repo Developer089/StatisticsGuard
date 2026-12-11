@@ -82,17 +82,17 @@
     },
     "fix": {
       "name": "Fix glitches",
-      "description": "Corrects the glitches that are waiting.",
+      "description": "Checks the waiting glitches against fresh data, corrects them and reads every correction back. Glitches marked for review are fixed only when named by issue id.",
       "fields": {
         "issue_id": {
           "name": "Issue id",
-          "description": "Fix only this one; all when empty."
+          "description": "Fix only this one (also when it is marked for review); all others when empty."
         }
       }
     },
     "undo": {
       "name": "Undo a fix",
-      "description": "Takes a correction back and never touches that row again.",
+      "description": "Takes back exactly the recorded corrections, reads the result back and never touches that row again.",
       "fields": {
         "issue_id": {
           "name": "Issue id",
@@ -102,7 +102,7 @@
     },
     "ignore": {
       "name": "Ignore glitches",
-      "description": "Drops waiting glitches without fixing them.",
+      "description": "Drops waiting glitches without fixing them. With an issue id it also dismisses an unresolved correction of that glitch after you have checked the statistic.",
       "fields": {
         "issue_id": {
           "name": "Issue id",

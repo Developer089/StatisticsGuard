@@ -14,7 +14,7 @@ from .entity import GuardEntity
 from .guard import StatisticsGuard
 
 # The lists can be long; keep them out of the recorder (it rejects attributes over 16 kB).
-_LISTS = frozenset({"issues", "fixes", "report"})
+_LISTS = frozenset({"issues", "fixes", "report", "unresolved_operations"})
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
@@ -64,8 +64,18 @@ class FixedSensor(GuardEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         recent = self.guard.log[-50:]
         return {
-            "fixes": [
-                {**self.guard.describe(e), "fixed_at": e.get("fixed_at"), "mode": e.get("mode")} for e in recent
+            # Each fix keeps its original increase for audit next to the target
+            # and the increase read back from the database after the fix.
+            "fixes": [self.guard.describe_fix(e) for e in recent],
+            "report": self.guard.report_fixes(recent),
+            "unresolved_operations": [
+                {
+                    "issue_id": o["issue_id"],
+                    "statistic_id": o["statistic_id"],
+                    "kind": o["kind"],
+                    "status": o["status"],
+                    "reason": o.get("reason"),
+                }
+                for o in self.guard.operations
             ],
-            "report": self.guard.report(recent),
         }

@@ -16,6 +16,11 @@ DEFAULT_SCAN_INTERVAL_HOURS = 1
 
 # A regular scan looks this far back; the very first scan covers the whole history.
 LOOKBACK_DAYS = 3
+# Automatic mode corrects at most this many new glitches per scan; more at once
+# point to a sensor problem a person should look at first.
+MAX_AUTO_FIXES = 3
+# How long to wait for the recorder to show a correction before calling it unverified.
+VERIFY_TIMEOUT_S = 30
 # All energy statistics are read and corrected in this unit.
 ENERGY_UNIT = "kWh"
 
