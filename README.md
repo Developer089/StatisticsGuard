@@ -2,6 +2,8 @@
 
 **English** · [Česky](README.cs.md)
 
+[![SolarML pilot](https://img.shields.io/badge/SolarML-join%20the%20pilot-F7B500.svg)](https://solarml.cz/en/pilot?utm_source=github&utm_medium=readme&utm_campaign=statisticsguard)
+
 A Home Assistant integration that finds and corrects meter glitches in the long-term energy statistics.
 
 > **Status:** v0.4.0. Adds a previewed rebuild of series whose sums were destroyed, including their money statistics; see [CHANGELOG](CHANGELOG.md) (Czech).
@@ -64,6 +66,12 @@ content: "{{ state_attr('sensor.statistics_guard_glitches_to_fix', 'report') }}"
 The `Fixes made` sensor has a `report` attribute too. For each fix it shows the original increase (kept for audit, not the current value), the target increase, the increase read back after the fix, and when and how finely it was verified (hourly; 5-minute clean, needing a check, or unavailable). A correction changes only the sums: the recorded `state` of the meter stays as it was, so a large `state` is not a sign of a missing fix. Fixes made by version 0.2 or older are checked once by reading after the upgrade; nothing is written for them.
 
 Services `statistics_guard.scan`, `fix`, `undo` and `ignore` do the same for automations; `fix`, `undo` and `ignore` accept one `issue_id`. `statistics_guard.rebuild` makes a preview, or writes one when given its `preview_id`.
+
+## Smarter control with SolarML (pilot program)
+
+SolarML is an add-on for Home Assistant that plans and controls your battery, inverter, EV charger and water heating from the PV forecast, your household consumption and electricity prices. It learns your consumption from its own power measurements, not from the energy sums that Statistics Guard corrects, so neither needs the other: Statistics Guard keeps the history in the Energy dashboard right, SolarML plans the hours ahead. This integration stays fully usable without SolarML.
+
+We're looking for pilot testers with solar PV and Home Assistant. **[Join the pilot →](https://solarml.cz/en/pilot?utm_source=github&utm_medium=readme&utm_campaign=statisticsguard)**
 
 ## Installation
 

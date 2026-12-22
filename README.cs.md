@@ -2,6 +2,8 @@
 
 [English](README.md) · **Česky**
 
+[![SolarML pilot](https://img.shields.io/badge/SolarML-pilotn%C3%AD%20program-F7B500.svg)](https://solarml.cz/pilot?utm_source=github&utm_medium=readme&utm_campaign=statisticsguard)
+
 Integrace pro Home Assistant, která v dlouhodobých statistikách energie hledá a opravuje chyby měřičů.
 
 > **Stav:** v0.4.0. Přidává přestavbu řad se zničenými součty včetně peněžních statistik, s náhledem před zápisem; změny viz [CHANGELOG](CHANGELOG.md).
@@ -64,6 +66,12 @@ content: "{{ state_attr('sensor.statistics_guard_chyby_k_oprave', 'report') }}"
 Atribut `report` má i senzor `Provedené opravy`. U každé opravy ukazuje původní přírůstek (zůstává kvůli dohledatelnosti, nejde o aktuální hodnotu), cílový přírůstek, přírůstek přečtený po opravě a kdy a v jakém rozlišení byla ověřena (hodinově; pětiminutová data v pořádku, ke kontrole, nebo nedostupná). Oprava mění jen součty: zaznamenaný `state` měřiče zůstává, takže velký `state` neznamená neprovedenou opravu. Opravy z verze 0.2 a starší se po aktualizaci jednou ověří čtením; nic se pro ně nezapisuje.
 
 Služby `statistics_guard.scan`, `fix`, `undo` a `ignore` dělají totéž pro automatizace; `fix`, `undo` a `ignore` přijímají jedno `issue_id`. `statistics_guard.rebuild` vytvoří náhled, nebo ho s jeho `preview_id` zapíše.
+
+## Chytřejší řízení se SolarML (pilotní program)
+
+SolarML je doplněk pro Home Assistant, který podle předpovědi výroby FVE, spotřeby domácnosti a cen elektřiny plánuje a řídí baterii, střídač, wallbox a ohřev vody. Spotřebu se učí z vlastních měření výkonu, ne ze součtů energie, které opravuje Statistics Guard, takže jedno druhé nepotřebuje: Statistics Guard drží v pořádku historii v panelu Energie, SolarML plánuje hodiny dopředu. Integrace zůstává plně použitelná i bez SolarML.
+
+Hledáme pilotní testery s fotovoltaikou a Home Assistantem. **[Přihlásit se do pilotu →](https://solarml.cz/pilot?utm_source=github&utm_medium=readme&utm_campaign=statisticsguard)**
 
 ## Instalace
 
